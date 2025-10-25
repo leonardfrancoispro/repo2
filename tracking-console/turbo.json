@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "dev:front": {
+      "cache": false,
+      "persistent": true
+    },
+    "dev:back": {
+      "cache": false,
+      "persistent": true
+    },
+    "build:front": {
+      "outputs": [".next/**"]
+    },
+    "build:back": {},
+    "build": {
+      "dependsOn": ["build:front", "build:back"]
+    }
+  }
+}

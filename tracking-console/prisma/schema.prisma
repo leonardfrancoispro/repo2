@@ -1,0 +1,102 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -----------------------------
+// VARIABLE (brique globale)
+// -----------------------------
+model Variable {
+  var_id          String   @id @default(cuid())
+  var_name        String
+  var_scope       String
+  var_type        String?
+  var_description String?
+  var_createdAt   DateTime @default(now())
+  var_updatedAt   DateTime @updatedAt
+
+  var_on_event    VariableOnEvent[]
+  var_on_page     VariableOnPage[]
+}
+
+// -----------------------------
+// EVENT
+// -----------------------------
+model Event {
+  event_id          String   @id @default(cuid())
+  event_name        String
+  event_description String?
+  event_createdAt   DateTime @default(now())
+  event_updatedAt   DateTime @updatedAt
+
+  event_on_page     EventOnPage[]
+  var_on_event      VariableOnEvent[]
+  event_images      Image[]
+}
+
+// -----------------------------
+// PAGE
+// -----------------------------
+model Page {
+  page_id           String   @id @default(cuid())
+  page_name         String
+  page_url          String
+  page_createdAt    DateTime @default(now())
+  page_updatedAt    DateTime @updatedAt
+
+  event_on_page     EventOnPage[]
+  var_on_page       VariableOnPage[]
+  page_images       Image[]
+}
+
+// -----------------------------
+// PIVOT: EVENT <-> PAGE
+// -----------------------------
+model EventOnPage {
+  event_on_page_id        String @id @default(cuid())
+  event_on_page_pageId    String
+  event_on_page_eventId   String
+
+  page    Page  @relation(fields: [event_on_page_pageId], references: [page_id])
+  event   Event @relation(fields: [event_on_page_eventId], references: [event_id])
+}
+
+// -----------------------------
+// PIVOT: VARIABLE <-> EVENT
+// -----------------------------
+model VariableOnEvent {
+  var_on_event_id         String   @id @default(cuid())
+  var_on_event_variableId String
+  var_on_event_eventId    String
+
+  variable Variable @relation(fields: [var_on_event_variableId], references: [var_id])
+  event    Event    @relation(fields: [var_on_event_eventId], references: [event_id])
+}
+
+// -----------------------------
+// PIVOT: VARIABLE <-> PAGE
+// -----------------------------
+model VariableOnPage {
+  var_on_page_id         String   @id @default(cuid())
+  var_on_page_variableId String
+  var_on_page_pageId     String
+
+  variable Variable @relation(fields: [var_on_page_variableId], references: [var_id])
+  page     Page     @relation(fields: [var_on_page_pageId], references: [page_id])
+}
+
+// -----------------------------
+// IMAGE
+// -----------------------------
+model Image {
+  img_id          String   @id @default(cuid())
+  img_url         String
+  img_pages       Page[]
+  img_events      Event[]
+  img_createdAt   DateTime @default(now())
+  img_updatedAt   DateTime @updatedAt
+}
